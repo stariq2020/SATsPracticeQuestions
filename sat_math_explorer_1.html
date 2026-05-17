@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SAT Math Explorer 🧮</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Fredoka+One&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --purple: #7c3aed; --purple-light: #ede9fe;
+    --teal: #0d9488; --teal-light: #ccfbf1;
+    --amber: #d97706; --amber-light: #fef3c7;
+    --coral: #e11d48; --coral-light: #ffe4e6;
+    --green: #16a34a; --green-light: #dcfce7;
+    --blue: #1d4ed8; --blue-light: #dbeafe;
+    --gray-50: #f8fafc; --gray-200: #e2e8f0;
+    --gray-400: #94a3b8; --gray-600: #475569; --gray-800: #1e293b;
+    --radius: 16px; --shadow: 0 4px 24px rgba(0,0,0,0.08);
+  }
+  body { font-family: 'Nunito', sans-serif; background: linear-gradient(135deg, #f0e7ff 0%, #e0f2fe 50%, #f0fdf4 100%); min-height: 100vh; color: var(--gray-800); }
+  .app { max-width: 900px; margin: 0 auto; padding: 24px 16px 48px; }
+  .header { text-align: center; padding: 28px 0 20px; }
+  .header h1 { font-family: 'Fredoka One', cursive; font-size: 44px; background: linear-gradient(135deg, #7c3aed, #0d9488); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; line-height: 1.1; }
+  .header p { color: var(--gray-600); font-size: 15px; margin-top: 8px; font-weight: 600; }
+  .stars { font-size: 24px; letter-spacing: 4px; margin-bottom: 8px; }
+  .score-bar { display: flex; align-items: center; justify-content: center; gap: 28px; background: white; border-radius: 50px; padding: 12px 28px; margin: 0 auto 28px; max-width: 520px; box-shadow: var(--shadow); flex-wrap: wrap; }
+  .score-item { text-align: center; }
+  .score-item .val { font-size: 22px; font-weight: 800; }
+  .score-item .lbl { font-size: 10px; color: var(--gray-400); font-weight: 700; letter-spacing: 0.5px; text-transform: uppercase; }
+  .score-item.correct .val { color: var(--green); }
+  .score-item.wrong .val { color: var(--coral); }
+  .score-item.streak .val { color: var(--amber); }
+  .section-nav { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; margin-bottom: 24px; }
+  .section-tab { padding: 9px 18px; border-radius: 50px; border: 2px solid transparent; font-family: 'Nunito', sans-serif; font-size: 13px; font-weight: 700; cursor: pointer; transition: all 0.2s; }
+  .section-tab:hover { transform: translateY(-2px); }
+  .section-tab.active { color: white; transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0,0,0,0.15); }
+  .tab-algebra { background: var(--purple-light); color: var(--purple); border-color: #c4b5fd; }
+  .tab-algebra.active { background: var(--purple); border-color: var(--purple); }
+  .tab-geometry { background: var(--teal-light); color: var(--teal); border-color: #99f6e4; }
+  .tab-geometry.active { background: var(--teal); border-color: var(--teal); }
+  .tab-data { background: var(--amber-light); color: var(--amber); border-color: #fde68a; }
+  .tab-data.active { background: var(--amber); border-color: var(--amber); }
+  .tab-word { background: var(--blue-light); color: var(--blue); border-color: #bfdbfe; }
+  .tab-word.active { background: var(--blue); border-color: var(--blue); }
+  .tab-numbers { background: var(--coral-light); color: var(--coral); border-color: #fecdd3; }
+  .tab-numbers.active { background: var(--coral); border-color: var(--coral); }
+  .topic-intro { background: white; border-radius: var(--radius); padding: 22px; margin-bottom: 18px; box-shadow: var(--shadow); }
+  .topic-intro h2 { font-size: 20px; font-weight: 800; margin-bottom: 6px; }
+  .topic-intro p { color: var(--gray-600); font-size: 14px; line-height: 1.6; }
+  .formula-box { background: var(--gray-50); border-radius: 12px; padding: 14px 16px; margin-top: 12px; border-left: 4px solid var(--purple); font-size: 13px; line-height: 1.9; color: var(--gray-800); }
+  .formula-box strong { color: var(--purple); }
+  .question-card { background: white; border-radius: var(--radius); padding: 26px; box-shadow: var(--shadow); margin-bottom: 16px; }
+  .q-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+  .q-badge { font-size: 11px; font-weight: 700; padding: 4px 12px; border-radius: 50px; text-transform: uppercase; letter-spacing: 0.5px; }
+  .q-number { font-size: 12px; color: var(--gray-400); font-weight: 700; }
+  .q-text { font-size: 17px; font-weight: 700; line-height: 1.6; margin-bottom: 20px; }
+  .options { display: flex; flex-direction: column; gap: 9px; }
+  .option-btn { display: flex; align-items: center; gap: 12px; padding: 13px 16px; border-radius: 12px; border: 2px solid var(--gray-200); background: white; cursor: pointer; font-family: 'Nunito', sans-serif; font-size: 14px; font-weight: 600; color: var(--gray-800); text-align: left; transition: all 0.2s; width: 100%; }
+  .option-btn:hover:not(:disabled) { border-color: var(--purple); background: var(--purple-light); transform: translateX(4px); }
+  .option-btn:disabled { cursor: default; }
+  .option-btn.correct { border-color: var(--green); background: var(--green-light); color: #14532d; }
+  .option-btn.wrong { border-color: var(--coral); background: var(--coral-light); color: #881337; }
+  .option-btn.neutral:disabled { opacity: 0.42; }
+  .opt-letter { width: 30px; height: 30px; border-radius: 50%; border: 2px solid currentColor; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 800; flex-shrink: 0; }
+  .feedback { margin-top: 18px; border-radius: 12px; padding: 18px 20px; font-size: 14px; line-height: 1.75; animation: slideUp 0.3s ease; }
+  @keyframes slideUp { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+  .feedback.correct-fb { background: var(--green-light); border-left: 4px solid var(--green); color: #14532d; }
+  .feedback.wrong-fb { background: var(--coral-light); border-left: 4px solid var(--coral); color: #881337; }
+  .feedback-title { font-size: 16px; font-weight: 800; margin-bottom: 6px; }
+  .explanation { color: var(--gray-800); margin-top: 6px; }
+  .next-btn { margin-top: 14px; width: 100%; padding: 14px; border-radius: 12px; border: none; background: linear-gradient(135deg, var(--purple), var(--teal)); color: white; font-family: 'Nunito', sans-serif; font-size: 15px; font-weight: 800; cursor: pointer; transition: all 0.2s; }
+  .next-btn:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(124,58,237,0.3); }
+  .progress-bar-wrap { background: var(--gray-200); border-radius: 50px; height: 8px; margin-bottom: 10px; overflow: hidden; }
+  .progress-bar-fill { height: 100%; border-radius: 50px; background: linear-gradient(90deg, var(--purple), var(--teal)); transition: width 0.4s ease; }
+  .section-counter { text-align: center; color: var(--gray-400); font-size: 12px; margin-bottom: 16px; font-weight: 600; }
+  .hint-tip { text-align: center; color: var(--gray-400); font-size: 12px; margin-top: -4px; font-weight: 600; }
+  @media (max-width: 600px) { .header h1 { font-size: 30px; } .score-bar { gap: 16px; padding: 10px 18px; } .q-text { font-size: 15px; } .question-card { padding: 18px; } }
+</style>
+</head>
+<body>
+<div class="app" id="root"></div>
+<script>
+const ALL_QUESTIONS = {
+  algebra: [
+    { question: "If 3x + 6 = 21, what is the value of x?", options: ["A) 3","B) 5","C) 7","D) 9"], correct: "B", explanation: "Subtract 6 from both sides: 3x = 15. Divide both sides by 3: x = 5. Check: 3(5)+6 = 15+6 = 21 ✅" },
+    { question: "Which value of y satisfies 2y − 4 = 10?", options: ["A) 3","B) 5","C) 7","D) 8"], correct: "C", explanation: "Add 4 to both sides: 2y = 14. Divide by 2: y = 7. Check: 2(7)−4 = 14−4 = 10 ✅" },
+    { question: "A pattern starts: 2, 5, 8, 11, ... What is the 8th term?", options: ["A) 20","B) 22","C) 23","D) 25"], correct: "C", explanation: "Each term increases by 3. The nth term = 2 + 3(n−1). For n=8: 2 + 3×7 = 2+21 = 23 ✅" },
+    { question: "If f(x) = 4x − 3, what is f(5)?", options: ["A) 15","B) 17","C) 20","D) 23"], correct: "B", explanation: "Substitute x=5: f(5) = 4(5)−3 = 20−3 = 17 ✅" },
+    { question: "Solve for x: x/3 + 2 = 7", options: ["A) 10","B) 12","C) 15","D) 18"], correct: "C", explanation: "Subtract 2 from both sides: x/3 = 5. Multiply both sides by 3: x = 15. Check: 15/3+2 = 5+2 = 7 ✅" },
+    { question: "If 5(x − 2) = 25, what is x?", options: ["A) 5","B) 7","C) 9","D) 10"], correct: "B", explanation: "Divide both sides by 5: x−2 = 5. Add 2: x = 7. Check: 5(7−2) = 5×5 = 25 ✅" },
+    { question: "What is the value of 3x² when x = 4?", options: ["A) 24","B) 36","C) 48","D) 144"], correct: "C", explanation: "Calculate x² first: 4² = 16. Then 3×16 = 48. Remember: exponents before multiplication (PEMDAS)! ✅" },
+    { question: "If a + b = 12 and a − b = 4, what is the value of a?", options: ["A) 4","B) 6","C) 8","D) 10"], correct: "C", explanation: "Add both equations: 2a = 16, so a = 8. Then b = 12−8 = 4. Check: 8+4=12 ✅ and 8−4=4 ✅" },
+    { question: "The sequence 3, 6, 12, 24, ... What is the next term?", options: ["A) 36","B) 42","C) 48","D) 54"], correct: "C", explanation: "Each term is multiplied by 2. So the next term = 24×2 = 48 ✅" },
+    { question: "If 7 − 2x = 1, what is x?", options: ["A) 2","B) 3","C) 4","D) 6"], correct: "B", explanation: "Subtract 7: −2x = −6. Divide by −2: x = 3. Check: 7−2(3) = 7−6 = 1 ✅" },
+    { question: "A store sells stickers for $0.50 each. Maya has $7.00. How many stickers can she buy?", options: ["A) 10","B) 12","C) 14","D) 15"], correct: "C", explanation: "Equation: 0.50n = 7.00. Divide by 0.50: n = 14 stickers ✅" },
+    { question: "If 4x + 3 = 3x + 10, what is x?", options: ["A) 5","B) 6","C) 7","D) 13"], correct: "C", explanation: "Subtract 3x from both sides: x+3 = 10. Subtract 3: x = 7. Check: 4(7)+3 = 31 and 3(7)+10 = 31 ✅" }
+  ],
+  geometry: [
+    { question: "A rectangle has a length of 8 cm and a width of 5 cm. What is its area?", options: ["A) 13 cm²","B) 26 cm²","C) 40 cm²","D) 80 cm²"], correct: "C", explanation: "Area = length × width = 8×5 = 40 cm². (Perimeter would be 2×(8+5) = 26 cm — don't mix them up!) ✅" },
+    { question: "A right triangle has legs of 3 and 4. What is the length of the hypotenuse?", options: ["A) 5","B) 6","C) 7","D) 12"], correct: "A", explanation: "Pythagorean theorem: 3²+4² = 9+16 = 25. √25 = 5. This is the famous 3-4-5 right triangle! ✅" },
+    { question: "A circle has radius 7 cm. What is its area? (Use π ≈ 3.14)", options: ["A) 21.98 cm²","B) 43.96 cm²","C) 153.86 cm²","D) 307.72 cm²"], correct: "C", explanation: "Area = π×r² = 3.14×7² = 3.14×49 = 153.86 cm². Always use radius, not diameter! ✅" },
+    { question: "Two angles of a triangle are 55° and 75°. What is the third angle?", options: ["A) 40°","B) 50°","C) 55°","D) 60°"], correct: "B", explanation: "All angles in a triangle = 180°. Third angle = 180°−55°−75° = 50° ✅" },
+    { question: "A square has a perimeter of 36 cm. What is its area?", options: ["A) 9 cm²","B) 36 cm²","C) 72 cm²","D) 81 cm²"], correct: "D", explanation: "Perimeter = 4×side → 36 = 4×side → side = 9 cm. Area = 9² = 81 cm² ✅" },
+    { question: "What is the perimeter of a triangle with sides 6 cm, 8 cm, and 10 cm?", options: ["A) 14 cm","B) 18 cm","C) 24 cm","D) 48 cm"], correct: "C", explanation: "Perimeter = sum of all sides = 6+8+10 = 24 cm. (This is also a right triangle: 6²+8² = 100 = 10²!) ✅" },
+    { question: "A pizza has a diameter of 12 inches. What is its radius?", options: ["A) 3 inches","B) 6 inches","C) 12 inches","D) 24 inches"], correct: "B", explanation: "Radius = diameter ÷ 2 = 12÷2 = 6 inches. The radius is always half the diameter! ✅" },
+    { question: "On a coordinate grid, what is the distance between points (0,0) and (6,8)?", options: ["A) 7","B) 8","C) 10","D) 14"], correct: "C", explanation: "Distance = √(6²+8²) = √(36+64) = √100 = 10. It's a 6-8-10 right triangle! ✅" },
+    { question: "A rectangular garden is 12 m long and 9 m wide. How much fencing is needed to go around it?", options: ["A) 21 m","B) 42 m","C) 54 m","D) 108 m"], correct: "B", explanation: "Fencing = perimeter = 2×(length+width) = 2×(12+9) = 2×21 = 42 m ✅" },
+    { question: "An angle measures 130°. What is its supplement?", options: ["A) 40°","B) 50°","C) 60°","D) 230°"], correct: "B", explanation: "Supplementary angles add to 180°. Supplement = 180°−130° = 50°. (Remember: complementary = 90°, supplementary = 180°) ✅" }
+  ],
+  data: [
+    { question: "A student scored 80, 90, 70, 85, and 75 on five tests. What is the mean score?", options: ["A) 78","B) 80","C) 82","D) 85"], correct: "B", explanation: "Mean = sum ÷ count. Sum = 80+90+70+85+75 = 400. Mean = 400÷5 = 80 ✅" },
+    { question: "Find the median of: 3, 7, 1, 9, 4", options: ["A) 3","B) 4","C) 5","D) 7"], correct: "B", explanation: "Sort first: 1, 3, 4, 7, 9. With 5 numbers, the middle (3rd) value is 4. Median = 4 ✅" },
+    { question: "What is the mode of: 2, 5, 3, 5, 7, 2, 5, 1?", options: ["A) 2","B) 3","C) 4","D) 5"], correct: "D", explanation: "Count each: 2 appears twice, 5 appears three times (most!), others once. Mode = 5 ✅" },
+    { question: "A bag has 3 red, 5 blue, and 2 green marbles. What is the probability of picking blue?", options: ["A) 1/2","B) 1/3","C) 5/10","D) 5/8"], correct: "C", explanation: "Total = 3+5+2 = 10. Blue = 5. Probability = 5/10 (which equals 1/2). ✅" },
+    { question: "Ages of 5 friends: 10, 12, 10, 13, 10. What is the range?", options: ["A) 2","B) 3","C) 4","D) 5"], correct: "B", explanation: "Range = largest − smallest = 13−10 = 3 ✅" },
+    { question: "20 students voted for favourite sport: 8 football, 7 basketball, 5 tennis. What percentage chose football?", options: ["A) 8%","B) 30%","C) 40%","D) 45%"], correct: "C", explanation: "Percentage = (part÷whole)×100 = (8÷20)×100 = 0.4×100 = 40% ✅" },
+    { question: "Favourite colours survey: Red(6), Blue(9), Green(3), Yellow(2). How many students total?", options: ["A) 18","B) 20","C) 22","D) 24"], correct: "B", explanation: "Total = 6+9+3+2 = 20 students ✅" },
+    { question: "A coin is flipped twice. What is the probability of getting heads both times?", options: ["A) 1/4","B) 1/3","C) 1/2","D) 3/4"], correct: "A", explanation: "All outcomes: HH, HT, TH, TT (4 total). Only HH is both heads. P = 1/4. Or: (1/2)×(1/2) = 1/4 ✅" },
+    { question: "The mean of 4 numbers is 15. Three numbers are 10, 18, and 14. What is the fourth?", options: ["A) 15","B) 16","C) 18","D) 20"], correct: "C", explanation: "Sum of 4 numbers = mean×4 = 15×4 = 60. Known sum = 10+18+14 = 42. Fourth = 60−42 = 18 ✅" },
+    { question: "A spinner has 8 equal sections numbered 1–8. Probability of spinning an even number?", options: ["A) 1/4","B) 3/8","C) 1/2","D) 5/8"], correct: "C", explanation: "Even numbers: {2,4,6,8} = 4 numbers. Total sections = 8. P = 4/8 = 1/2 ✅" }
+  ],
+  word: [
+    { question: "A train travels at 60 km/h. How long will it take to travel 210 km?", options: ["A) 2.5 hours","B) 3 hours","C) 3.5 hours","D) 4 hours"], correct: "C", explanation: "Time = Distance÷Speed = 210÷60 = 3.5 hours. Formula: Distance = Speed × Time ✅" },
+    { question: "Emma has $45. She spends $12 on a book and $18 on lunch. How much is left?", options: ["A) $12","B) $15","C) $18","D) $30"], correct: "B", explanation: "Total spent = $12+$18 = $30. Money left = $45−$30 = $15 ✅" },
+    { question: "A recipe needs 2.5 cups of flour for 20 cookies. How many cups for 48 cookies?", options: ["A) 5 cups","B) 6 cups","C) 7 cups","D) 8 cups"], correct: "B", explanation: "Flour per cookie = 2.5÷20 = 0.125 cups. For 48: 0.125×48 = 6 cups. Or: ratio 2.5/20 = x/48 → x=6 ✅" },
+    { question: "Jake is 3 years older than Lily. Together their ages total 21. How old is Lily?", options: ["A) 7","B) 9","C) 11","D) 12"], correct: "B", explanation: "Let Lily = x, Jake = x+3. x+(x+3) = 21 → 2x = 18 → x = 9. Lily is 9, Jake is 12. Check: 9+12=21 ✅" },
+    { question: "A shop sells apples at 3 for $1.20. How much do 15 apples cost?", options: ["A) $4.50","B) $5.00","C) $6.00","D) $6.50"], correct: "C", explanation: "15÷3 = 5 groups. Cost = 5×$1.20 = $6.00. Or: per apple = $1.20÷3 = $0.40 × 15 = $6.00 ✅" },
+    { question: "A pool holds 2,400 litres. A pump fills it at 80 litres/minute. How many minutes to fill?", options: ["A) 20 min","B) 25 min","C) 30 min","D) 40 min"], correct: "C", explanation: "Time = Total÷Rate = 2400÷80 = 30 minutes ✅" },
+    { question: "Sophia has twice as many stickers as Noah. Together they have 63. How many does Noah have?", options: ["A) 18","B) 21","C) 27","D) 42"], correct: "B", explanation: "Let Noah = n, Sophia = 2n. n+2n = 3n = 63 → n = 21. Noah: 21, Sophia: 42. Check: 21+42=63 ✅" },
+    { question: "A cinema has 350 seats. 280 are filled. What percentage are empty?", options: ["A) 14%","B) 20%","C) 25%","D) 30%"], correct: "B", explanation: "Empty seats = 350−280 = 70. Percentage = (70÷350)×100 = 20% ✅" },
+    { question: "Tom can paint a fence in 6 hours. After 2.5 hours, what fraction is done?", options: ["A) 1/4","B) 5/12","C) 1/2","D) 7/12"], correct: "B", explanation: "Fraction done = time worked÷total time = 2.5÷6 = 25/60 = 5/12 ✅" },
+    { question: "A school has 240 students. 45% are boys. How many girls are there?", options: ["A) 108","B) 112","C) 120","D) 132"], correct: "D", explanation: "Boys = 45% of 240 = 0.45×240 = 108. Girls = 240−108 = 132. (Or: Girls = 55%×240 = 132) ✅" }
+  ],
+  numbers: [
+    { question: "What is 3/4 expressed as a percentage?", options: ["A) 34%","B) 57%","C) 70%","D) 75%"], correct: "D", explanation: "Fraction→percent: divide top by bottom, then ×100. 3÷4 = 0.75. 0.75×100 = 75% ✅" },
+    { question: "What is 15% of 80?", options: ["A) 10","B) 12","C) 15","D) 20"], correct: "B", explanation: "15% of 80 = (15÷100)×80 = 0.15×80 = 12. Tip: 10% of 80 = 8, plus 5% of 80 = 4, total = 12 ✅" },
+    { question: "Simplify the fraction 18/24.", options: ["A) 1/2","B) 2/3","C) 3/4","D) 4/5"], correct: "C", explanation: "GCF of 18 and 24 is 6. 18÷6 = 3, 24÷6 = 4. Simplified: 3/4 ✅" },
+    { question: "What is the value of 4 + 3 × 5 − 2?", options: ["A) 13","B) 17","C) 27","D) 33"], correct: "B", explanation: "PEMDAS: multiply first! 3×5 = 15. Then: 4+15−2 = 17. Never add before multiplying! ✅" },
+    { question: "What is the Least Common Multiple (LCM) of 4 and 6?", options: ["A) 2","B) 10","C) 12","D) 24"], correct: "C", explanation: "Multiples of 4: 4,8,12... Multiples of 6: 6,12... Smallest in both = 12. LCM = 12 ✅" },
+    { question: "A shirt costs $40, on sale 25% off. What is the sale price?", options: ["A) $10","B) $25","C) $30","D) $35"], correct: "C", explanation: "Discount = 25% of $40 = $10. Sale price = $40−$10 = $30. Or: 75%×$40 = $30 ✅" },
+    { question: "What is 2³ × 3²?", options: ["A) 36","B) 48","C) 54","D) 72"], correct: "D", explanation: "2³ = 2×2×2 = 8. 3² = 3×3 = 9. Then 8×9 = 72 ✅" },
+    { question: "Cats to dogs ratio is 3:5. If there are 40 dogs, how many cats?", options: ["A) 8","B) 15","C) 24","D) 30"], correct: "C", explanation: "For every 5 dogs there are 3 cats. 40÷5 = 8 groups. Cats = 8×3 = 24 ✅" },
+    { question: "What is 0.375 as a fraction in simplest form?", options: ["A) 3/8","B) 3/7","C) 4/9","D) 5/12"], correct: "A", explanation: "0.375 = 375/1000. Divide by GCF (125): 375÷125=3, 1000÷125=8. So 0.375 = 3/8. Check: 3÷8 = 0.375 ✅" },
+    { question: "What is the Greatest Common Factor (GCF) of 36 and 48?", options: ["A) 4","B) 6","C) 12","D) 18"], correct: "C", explanation: "Factors of 36: 1,2,3,4,6,9,12,18,36. Factors of 48: 1,2,3,4,6,8,12,16,24,48. Largest in both = 12 ✅" }
+  ]
+};
+
+const SECTIONS = [
+  { id:'algebra',  label:'📐 Algebra',      tabClass:'tab-algebra',  color:'#7c3aed',
+    intro:{ title:'📐 Algebra — The Language of Math',
+      desc:"Algebra is about finding unknown values using equations and patterns. Think of x as a mystery number you need to figure out!",
+      formulas:`<strong>Solving equations:</strong> Whatever you do to one side, do to the other!<br><strong>Example:</strong> 2x+3=11 → subtract 3 → 2x=8 → divide by 2 → x=4 ✅<br><strong>Patterns:</strong> Find what changes between each term (adding? multiplying?)<br><strong>Functions:</strong> f(x) means substitute your x value into the formula` }},
+  { id:'geometry', label:'📏 Geometry',     tabClass:'tab-geometry', color:'#0d9488',
+    intro:{ title:'📏 Geometry — Shapes & Spaces',
+      desc:"Geometry is about shapes, sizes, and how things fit in space. Calculate areas, perimeters, and angles!",
+      formulas:`<strong>Rectangle area:</strong> length × width<br><strong>Circle area:</strong> π × r²  (π ≈ 3.14)<br><strong>Pythagorean theorem:</strong> a² + b² = c² (right triangles only!)<br><strong>Triangle angles:</strong> always add up to 180°` }},
+  { id:'data',     label:'📊 Data & Stats', tabClass:'tab-data',     color:'#d97706',
+    intro:{ title:'📊 Data & Statistics — Reading Numbers',
+      desc:"Statistics helps us understand data and find patterns. Learn about averages, graphs, and probability!",
+      formulas:`<strong>Mean:</strong> Add all values ÷ count of values<br><strong>Median:</strong> Middle value when sorted in order<br><strong>Mode:</strong> Most frequently appearing value<br><strong>Probability:</strong> Favourable outcomes ÷ Total outcomes` }},
+  { id:'word',     label:'📝 Word Problems', tabClass:'tab-word',    color:'#1d4ed8',
+    intro:{ title:'📝 Word Problems — Math in Real Life',
+      desc:"Word problems turn real-life situations into math. Find the key numbers and what's being asked!",
+      formulas:`<strong>Step 1:</strong> What exactly is the question asking?<br><strong>Step 2:</strong> Find the important numbers<br><strong>Step 3:</strong> Choose the right operation (+, −, ×, ÷)<br><strong>Step 4:</strong> Check your answer makes sense!` }},
+  { id:'numbers',  label:'🔢 Numbers',      tabClass:'tab-numbers',  color:'#e11d48',
+    intro:{ title:'🔢 Numbers & Operations — Building Blocks',
+      desc:"Everything in math starts with numbers! Fractions, percentages, ratios, and order of operations.",
+      formulas:`<strong>Fraction → percent:</strong> divide top by bottom × 100<br><strong>% of a number:</strong> (percent ÷ 100) × number<br><strong>PEMDAS:</strong> Parentheses → Exponents → ×÷ → +−<br><strong>Ratio a:b:</strong> for every a of one thing, there are b of another` }}
+];
+
+let state = { section:'algebra', questions:[], current:0, answered:false, selected:null, correct:0, wrong:0, streak:0 };
+
+function shuffle(arr) {
+  const a=[...arr];
+  for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}
+  return a;
+}
+
+function loadSection(id) {
+  state.section=id; state.current=0; state.answered=false; state.selected=null;
+  state.questions=shuffle(ALL_QUESTIONS[id]).slice(0,5);
+  render();
+}
+
+function selectAnswer(i) {
+  if(state.answered) return;
+  state.answered=true; state.selected=i;
+  const ci=state.questions[state.current].correct.charCodeAt(0)-65;
+  if(i===ci){state.correct++;state.streak++;}else{state.wrong++;state.streak=0;}
+  render();
+}
+
+function nextQuestion() {
+  if(state.current<state.questions.length-1){
+    state.current++; state.answered=false; state.selected=null;
+  } else {
+    state.questions=shuffle(ALL_QUESTIONS[state.section]).slice(0,5);
+    state.current=0; state.answered=false; state.selected=null;
+  }
+  render();
+}
+
+function render() {
+  const sec=SECTIONS.find(s=>s.id===state.section);
+  const q=state.questions[state.current];
+  const total=state.questions.length;
+  const ci=q.correct.charCodeAt(0)-65;
+  const letters=['A','B','C','D'];
+  const sm=state.streak>=5?' 🔥🔥':state.streak>=3?' 🔥':'';
+  const isCorrect=state.answered&&state.selected===ci;
+
+  document.getElementById('root').innerHTML=`
+    <div class="header">
+      <div class="stars">⭐🌟✨🌟⭐</div>
+      <h1>🧮 SAT Math Explorer</h1>
+      <p>Learn · Practice · Master — Every Question Makes You Smarter!</p>
+    </div>
+    <div class="score-bar">
+      <div class="score-item correct"><div class="val">✅ ${state.correct}</div><div class="lbl">Correct</div></div>
+      <div class="score-item wrong"><div class="val">❌ ${state.wrong}</div><div class="lbl">To Review</div></div>
+      <div class="score-item streak"><div class="val">🔥 ${state.streak}${sm}</div><div class="lbl">Streak</div></div>
+    </div>
+    <div class="section-nav">
+      ${SECTIONS.map(s=>`<button class="section-tab ${s.tabClass}${state.section===s.id?' active':''}" onclick="loadSection('${s.id}')">${s.label}</button>`).join('')}
+    </div>
+    <div class="topic-intro" style="border-top:4px solid ${sec.color}">
+      <h2 style="color:${sec.color}">${sec.intro.title}</h2>
+      <p>${sec.intro.desc}</p>
+      <div class="formula-box" style="border-left-color:${sec.color}">${sec.intro.formulas}</div>
+    </div>
+    <div class="progress-bar-wrap"><div class="progress-bar-fill" style="width:${(state.current/total)*100}%"></div></div>
+    <div class="section-counter">Question ${state.current+1} of ${total} &nbsp;•&nbsp; ${ALL_QUESTIONS[state.section].length} questions in this topic</div>
+    <div class="question-card">
+      <div class="q-header">
+        <span class="q-badge" style="background:${sec.color}20;color:${sec.color}">${sec.label}</span>
+        <span class="q-number">Q${state.current+1} / ${total}</span>
+      </div>
+      <div class="q-text">${q.question}</div>
+      <div class="options">
+        ${q.options.map((opt,i)=>{
+          let cls='';
+          if(state.answered){if(i===ci)cls='correct';else if(i===state.selected)cls='wrong';else cls='neutral';}
+          const icon=state.answered?(i===ci?'<span style="margin-left:auto">✅</span>':(i===state.selected?'<span style="margin-left:auto">❌</span>':'')):'';
+          return `<button class="option-btn ${cls}" ${state.answered?'disabled':''} onclick="selectAnswer(${i})">
+            <span class="opt-letter">${letters[i]}</span>
+            <span style="flex:1">${opt.replace(/^[A-D]\)\s*/i,'')}</span>${icon}
+          </button>`;
+        }).join('')}
+      </div>
+      ${state.answered?`
+        <div class="feedback ${isCorrect?'correct-fb':'wrong-fb'}">
+          <div class="feedback-title">${isCorrect?'🎉 Correct! '+(state.streak>=3?'Amazing streak! 🔥':'Well done!'):'💡 Not quite — but that\'s how we learn!'}</div>
+          <div class="explanation"><strong>📖 Step-by-step:</strong> ${q.explanation}</div>
+        </div>
+        <button class="next-btn" onclick="nextQuestion()">${state.current<total-1?'Next Question →':'🎊 Get New Questions!'}</button>
+      `:''}
+    </div>
+    ${!state.answered?'<p class="hint-tip">👆 Click an answer to see the explanation instantly!</p>':''}
+  `;
+}
+
+loadSection('algebra');
+</script>
+</body>
+</html>
